@@ -1,0 +1,60 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Default-deny catch-all
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    // User Profile Validation
+    function isValidUser(data) {
+      return data.uid == request.auth.uid &&
+             data.name is string && data.name.size() > 0 && data.name.size() <= 100 &&
+             data.email is string && data.email.size() > 0 &&
+             data.monthlyBudget is number && data.monthlyBudget >= 0 &&
+             (!('currency' in data) || data.currency is string) &&
+             (!('theme' in data) || data.theme is string) &&
+             (!('college' in data) || data.college is string) &&
+             (!('createdAt' in data) || data.createdAt is string);
+    }
+
+    match /users/{userId} {
+      allow get: if isOwner(userId);
+      allow create: if isOwner(userId) && isValidUser(request.resource.data);
+      allow update: if isOwner(userId) && isValidUser(request.resource.data) &&
+                      request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name', 'college', 'monthlyBudget', 'currency', 'theme']);
+      
+      match /expenses/{expenseId} {
+        function isValidExpense(data) {
+          return data.userId == request.auth.uid &&
+                 data.amount is number && data.amount > 0 &&
+                 data.category is string && data.category.size() > 0 &&
+                 data.date is string &&
+                 (!('paymentMethod' in data) || data.paymentMethod is string) &&
+                 (!('notes' in data) || data.notes is string) &&
+                 (!('isRecurring' in data) || data.isRecurring is bool) &&
+                 (!('createdAt' in data) || data.createdAt is string);
+        }
+
+        allow list: if isOwner(userId);
+        allow get: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidExpense(request.resource.data);
+        allow update: if isOwner(userId) && isValidExpense(request.resource.data) &&
+                        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['amount', 'category', 'date', 'paymentMethod', 'notes']);
+        allow delete: if isOwner(userId);
+      }
+    }
+  }
+}

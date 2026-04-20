@@ -1,0 +1,6 @@
+{
+  "name": "Academic Spend: Student AI Expense Tracker",
+  "description": "A smart expense tracking system for students that records expenses and uses Gemini AI to analyze spending behavior, generate insights, and assist users through natural language interaction.",
+  "requestFramePermissions": [],
+  "majorCapabilities": []
+}

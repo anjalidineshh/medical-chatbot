@@ -1,0 +1,15 @@
+@import "tailwindcss";
+
+@theme {
+  --color-sage-50: #f4f7f4;
+  --color-sage-100: #e7ece6;
+  --color-sage-200: #d1dbcf;
+  --color-sage-300: #b9c7b6;
+  --color-sage-400: #9eaf9a;
+  --color-sage-500: #82967e;
+  --color-sage-600: #697a66;
+  --color-sage-700: #546252;
+  --color-sage-800: #424d41;
+  --color-sage-900: #333d32;
+  --color-sage-950: #1b211a;
+}
